@@ -132,7 +132,7 @@ docker compose down -v
 |----------|--------|-------------|
 | Backend API | 8080 | Spring Boot REST API |
 | Frontend | 4200 | Angular + Nginx (proxy API) |
-| PostgreSQL | 5432 | Base de datos |
+| PostgreSQL | 5433 | Base de datos (puerto host; interno 5432) |
 
 ### Desarrollo local (sin Docker)
 
