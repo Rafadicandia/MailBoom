@@ -48,6 +48,12 @@ logging:
     org.springframework.web: DEBUG
     com.mailboom.api: DEBUG
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
 whatsapp:
   phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID}
   access-token: ${WHATSAPP_ACCESS_TOKEN}

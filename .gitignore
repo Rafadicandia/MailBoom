@@ -1,0 +1,47 @@
+# ===========================================
+# MailBoom - .gitignore raíz (mono-repo)
+# ===========================================
+
+# --- Variables de entorno (NUNCA commitear secretos) ---
+.env
+.env.local
+.env.*.local
+
+# --- IDEs ---
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+# --- Builds ---
+target/
+dist/
+build/
+*.jar
+
+# --- Dependencias ---
+node_modules/
+.npm/
+.yarn/
+
+# --- macOS ---
+.DS_Store
+._*
+
+# --- Maven wrapper (opcional: se descarga solo) ---
+.mvn/wrapper/maven-wrapper.jar
+
+# --- Logs ---
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# --- TypeScript / Angular ---
+*.tsbuildinfo
