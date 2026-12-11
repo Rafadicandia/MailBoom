@@ -5,7 +5,7 @@ WORKDIR /app
 
 # Copy package files first for better cache
 COPY package*.json ./
-RUN npm ci
+RUN npm ci --legacy-peer-deps
 
 # Copy source and build
 COPY . .
