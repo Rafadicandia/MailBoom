@@ -1,0 +1,99 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: mailboom-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB:-mailboom}
+      - POSTGRES_USER=${POSTGRES_USER:-mailboom}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-changeme}
+    ports:
+      - "${DB_PORT:-5434}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - mailboom-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mailboom} -d ${POSTGRES_DB:-mailboom}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # Backend API (Spring Boot)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: mailboom-backend
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      # Database
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/${POSTGRES_DB:-mailboom}
+      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER:-mailboom}
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:-changeme}
+      # JPA/Hibernate
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - SPRING_JPA_SHOW_SQL=false
+      # JWT
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-super-secret-change-in-production}
+      - JWT_EXPIRATION_MS=86400000
+      # Encryption
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY:-32-char-encryption-key-here!!}
+      # AWS (opcional)
+      - SPRING_CLOUD_AWS_REGION=${AWS_REGION:-us-east-1}
+      - SPRING_CLOUD_AWS_CREDENTIALS_ACCESS_KEY=${AWS_ACCESS_KEY_ID:-}
+      - SPRING_CLOUD_AWS_CREDENTIALS_SECRET_KEY=${AWS_SECRET_ACCESS_KEY:-}
+      - MAILBOOM_DOMAIN_ARN=${MAILBOOM_DOMAIN_ARN:-}
+      # CORS (frontend URL)
+      - CORS_ALLOWED_ORIGINS=http://localhost:${FRONTEND_PORT:-4200},http://frontend:${FRONTEND_PORT:-4200}
+      # Logging
+      - LOGGING_LEVEL_ROOT=INFO
+      - LOGGING_LEVEL_COM_MAILBOOM=DEBUG
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - mailboom-network
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 512M
+
+  # Frontend (Angular + Nginx)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: mailboom-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-4200}:80"
+    environment:
+      # API URL for nginx proxy (internal Docker network)
+      - API_URL=http://backend:8080
+    depends_on:
+      - backend
+    networks:
+      - mailboom-network
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 128M
+
+networks:
+  mailboom-network:
+    driver: bridge
+
+volumes:
+  postgres-data:
+    driver: local

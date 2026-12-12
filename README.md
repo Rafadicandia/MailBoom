@@ -104,6 +104,46 @@ aws:
 
 ---
 
+## 🐳 Despliegue con Docker (recomendado)
+
+Levanta **backend + frontend + PostgreSQL** con un solo comando:
+
+```bash
+# Copia las variables de entorno
+cp .env.example .env
+# Ajusta los valores en .env (JWT_SECRET_KEY, ENCRYPTION_KEY, etc.)
+
+# Primera vez / rebuild
+docker compose up --build
+
+# Producción (detached)
+docker compose up -d
+
+# Parar todo
+docker compose down
+
+# Parar y borrar volúmenes (reset de base de datos)
+docker compose down -v
+```
+
+### Servicios expuestos
+
+| Servicio | Puerto | Descripción |
+|----------|--------|-------------|
+| Backend API | 8080 | Spring Boot REST API |
+| Frontend | 4200 | Angular + Nginx (proxy API) |
+| PostgreSQL | 5434 | Base de datos (puerto host; interno 5432) |
+
+### Desarrollo local (sin Docker)
+
+| Componente | Comando | Puerto |
+|------------|---------|--------|
+| Backend | `./mvnw spring-boot:run` | 8080 |
+| Frontend | `npm start` | 4200 |
+| DB | `docker compose up postgres` | 5432 |
+
+---
+
 ## 📈 Scalability Roadmap
 
 * [ ] Message queue integration (Amazon SQS / RabbitMQ).
