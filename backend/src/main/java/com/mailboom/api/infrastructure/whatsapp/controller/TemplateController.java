@@ -41,7 +41,8 @@ public class TemplateController {
                 request.parameterFormat(),
                 request.components(),
                 request.language(),
-                request.ownerId()
+                request.ownerId(),
+                request.skipMeta()
         );
         Template createdTemplate = createTemplateUseCase.execute(command);
         return ResponseEntity.ok(new CreateTemplateResponse(

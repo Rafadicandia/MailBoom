@@ -11,7 +11,8 @@ public record CreateTemplateRequest(
         String parameterFormat,
         List<TemplateComponent> components,
         String language,
-        UUID ownerId
+        UUID ownerId,
+        boolean skipMeta
 ) {
     public CreateTemplateRequest {
         if (name == null || name.isBlank()) {
