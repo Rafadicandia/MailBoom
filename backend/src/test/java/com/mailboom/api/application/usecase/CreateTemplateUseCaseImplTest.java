@@ -53,7 +53,8 @@ class CreateTemplateUseCaseImplTest {
                 "NAMED",
                 List.of(new TemplateComponent(ComponentType.BODY, "Hello {{1}}")),
                 "en_US",
-                userId
+                userId,
+                false
         );
 
         config = new ClientConfig(
