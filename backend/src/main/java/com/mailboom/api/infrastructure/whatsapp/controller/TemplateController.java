@@ -101,7 +101,7 @@ public class TemplateController {
 
     @DeleteMapping("/{id}/delete")
     @Operation(summary = "Delete template by id")
-    @PreAuthorize("@userSecurity.isOwner(authentication, #userId)")
+    @PreAuthorize("@userSecurity.isOwner(authentication, #id)")
     public ResponseEntity<Void> deleteTemplate(@PathVariable UUID id) {
 
         deleteTemplateUseCase.delete(new DeleteTemplateCommand(id));
@@ -110,7 +110,7 @@ public class TemplateController {
 
     @PatchMapping("template/{id}/update")
     @Operation(summary = "Update template by id")
-    @PreAuthorize("@userSecurity.isOwner(authentication, #userId)")
+    @PreAuthorize("@userSecurity.isOwner(authentication, #id)")
     public ResponseEntity<Void> updateTemplate(@PathVariable UUID id, @RequestBody UpdateTemplateRequest request) {
         UpdateTemplateMessageCommand command = new UpdateTemplateMessageCommand(request.templateId(), request.name(), request.category(), request.parameterFormat(), request.components(), request.language(), request.ownerId());
         updateTemplateUseCase.execute(command);
