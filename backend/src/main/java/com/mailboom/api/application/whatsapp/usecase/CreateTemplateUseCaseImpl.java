@@ -49,6 +49,10 @@ public class CreateTemplateUseCaseImpl implements CreateTemplateUseCase {
         ClientConfig config = clientConfigRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("Configuration not found for user: " + userId.value()));
 
+        TemplateStatus initialStatus = command.skipMeta()
+                ? TemplateStatus.APPROVED
+                : TemplateStatus.PENDING;
+
         Template template = Template.create(
             UUID.randomUUID(),
             command.name(),
@@ -56,11 +60,16 @@ public class CreateTemplateUseCaseImpl implements CreateTemplateUseCase {
             ParameterFormat.valueOf(command.parameterFormat()),
             command.components(),
             Languajes.fromCode(command.language()),
-            TemplateStatus.PENDING,
+            initialStatus,
             userId
         );
 
         Template savedTemplate = templateRepository.save(template);
+
+        if (command.skipMeta()) {
+            savedTemplate.updateMetaInfo(null, TemplateStatus.APPROVED);
+            return templateRepository.save(savedTemplate);
+        }
 
         MetaTemplateResponse metaResponse = whatsAppGateway.sendTemplateForReview(savedTemplate, config);
 
